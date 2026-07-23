@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { useRequireRole } from '../lib/useAuth';
+import TopBar from '../components/TopBar';
 
 export default function Scan() {
+  const { staffUser, loading } = useRequireRole('guard');
   const scannerRef = useRef(null);
   const [result, setResult] = useState(null);
+  const [status, setStatus] = useState(null);
   const [message, setMessage] = useState('Point the camera at a student QR code');
   const busyRef = useRef(false);
 
   useEffect(() => {
+    if (loading) return;
+
     let html5QrCode;
 
     import('html5-qrcode').then(({ Html5Qrcode }) => {
@@ -16,7 +22,7 @@ export default function Scan() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: 250 },
         onScanSuccess,
-        () => {} // ignore per-frame decode errors
+        () => {}
       );
       scannerRef.current = html5QrCode;
     });
@@ -26,10 +32,10 @@ export default function Scan() {
         scannerRef.current.stop().catch(() => {});
       }
     };
-  }, []);
+  }, [loading]);
 
   const onScanSuccess = async (studentId) => {
-    if (busyRef.current) return; // avoid re-triggering while we process the last scan
+    if (busyRef.current) return;
     busyRef.current = true;
 
     const { data: student, error } = await supabase
@@ -40,35 +46,60 @@ export default function Scan() {
 
     if (error || !student) {
       setResult(null);
+      setStatus('fail');
       setMessage('Not found — this QR does not match any registered student');
     } else if (student.checked_in) {
       setResult(student);
-      setMessage('Already checked in — possible duplicate entry attempt');
+      setStatus('fail');
+      setMessage('Already checked in — possible duplicate entry');
     } else {
       await supabase
         .from('students')
         .update({ checked_in: true, checked_in_at: new Date().toISOString() })
         .eq('id', studentId);
       setResult(student);
+      setStatus('ok');
       setMessage('Verified — entry allowed');
     }
 
-    setTimeout(() => { busyRef.current = false; }, 2000); // brief cooldown before next scan
+    setTimeout(() => { busyRef.current = false; }, 2000);
   };
 
-  return (
-    <div style={{ maxWidth: 420, margin: '40px auto', fontFamily: 'sans-serif', textAlign: 'center' }}>
-      <h2>Entry scanner</h2>
-      <div id="reader" style={{ width: '100%' }}></div>
-      <p style={{ fontWeight: 'bold' }}>{message}</p>
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  }
 
-      {result && (
-        <div style={{ border: '1px solid #ccc', padding: 12, borderRadius: 8, marginTop: 12 }}>
-          <p><strong>{result.name}</strong></p>
-          <p>Class: {result.class}</p>
-          <p>Roll no: {result.roll_no}</p>
-        </div>
-      )}
+  if (loading) {
+    return <div className="page"><p className="subtitle">Checking credentials…</p></div>;
+  }
+
+  return (
+    <div className="page">
+      <TopBar backHref="/" backLabel="Home" roleName="Guard" onSignOut={handleSignOut} />
+
+      <div className="eyebrow">Gate scanner</div>
+      <h1>Entry check</h1>
+      <p className="subtitle">Signed in as {staffUser.name}</p>
+
+      <div className="panel">
+        <div id="reader" style={{ width: '100%', borderRadius: 6, overflow: 'hidden' }}></div>
+
+        {status ? (
+          <div className={`flip-tile ${status}`} style={{ marginTop: 16 }}>
+            <div className={`status-word ${status}`}>{status === 'ok' ? 'VERIFIED' : 'DENIED'}</div>
+            <p style={{ margin: '8px 0 0 0', color: 'var(--text-dim)', fontSize: 13 }}>{message}</p>
+            {result && (
+              <div style={{ marginTop: 14, fontFamily: 'var(--mono)', fontSize: 14 }}>
+                <div>{result.name}</div>
+                <div style={{ color: 'var(--text-dim)' }}>Class {result.class} · Roll {result.roll_no}</div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="subtitle" style={{ marginTop: 16, marginBottom: 0 }}>{message}</p>
+        )}
+      </div>
     </div>
   );
 }
