@@ -82,6 +82,7 @@ export default function StaffAdmin() {
           <label>Role</label>
           <select name="role" value={form.role} onChange={handleChange}>
             <option value="guard">Guard</option>
+            <option value="refreshment">Refreshment</option>
             <option value="admin">Admin</option>
           </select>
         </div>

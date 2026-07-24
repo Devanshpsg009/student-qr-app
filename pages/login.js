@@ -38,8 +38,8 @@ export default function Login() {
       setLoading(false);
       return;
     }
-
-    router.push(staffRow.role === 'admin' ? '/admin' : '/scan');
+    const roleRoutes = { admin: '/admin', guard: '/scan', refreshment: '/refreshment' };
+    router.push(roleRoutes[staffRow.role] || '/login');
   }
 
   return (

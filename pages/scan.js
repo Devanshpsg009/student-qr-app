@@ -48,6 +48,10 @@ export default function Scan() {
       setResult(null);
       setStatus('fail');
       setMessage('Not found — this QR does not match any registered student');
+    } else if (!student.photo_url) {
+      setResult(student);
+      setStatus('fail');
+      setMessage('No profile photo uploaded — student must upload one before entry');
     } else if (student.checked_in) {
       setResult(student);
       setStatus('fail');

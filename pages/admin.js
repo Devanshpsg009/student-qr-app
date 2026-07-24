@@ -50,6 +50,7 @@ export default function Admin() {
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, width: '100%', maxWidth: 1000 }}>
         <Link href="/admin/staff" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>Manage staff</Link>
         <Link href="/admin/events" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>Manage events</Link>
+        <Link href="/admin/import" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>Bulk import</Link>
       </div>
 
       <div className="stat-row">

@@ -50,6 +50,13 @@ export default function StudentDashboard() {
     const file = e.target.files[0];
     if (!file || !student) return;
 
+    const maxSizeKB = 200;
+    if (file.size > maxSizeKB * 1024) {
+      setError(`File too large (${Math.round(file.size / 1024)}KB) — please upload a photo under ${maxSizeKB}KB.`);
+      e.target.value = ''; // reset the file input so they can try again
+      return;
+    }
+    setError('');
     setUploading(true);
     const { data: { session } } = await supabase.auth.getSession();
     const path = `${session.user.id}/photo.jpg`;
@@ -57,7 +64,6 @@ export default function StudentDashboard() {
     const { error: uploadError } = await supabase.storage
       .from('student-photos')
       .upload(path, file, { upsert: true, contentType: file.type });
-
     if (uploadError) {
       setError('Upload failed: ' + uploadError.message);
       setUploading(false);
@@ -98,11 +104,21 @@ export default function StudentDashboard() {
         <span className={`pill ${student.checked_in ? 'in' : 'pending'}`}>
           {student.checked_in ? 'Checked in' : 'Not checked in yet'}
         </span>
+        {!student.photo_url && (
+          <div className="error-text" style={{ marginTop: 12 }}>
+            ⚠ Profile photo required — you will be denied entry at the gate without one. Scroll down to upload.
+          </div>
+        )}
         <a href={qrDataUrl} download="entry-pass.png" className="btn" style={{ display: 'block', textDecoration: 'none', marginTop: 16 }}>
           Download pass
         </a>
       </div>
-
+      <div className="panel" style={{ textAlign: 'center', marginBottom: 20 }}>
+        <div className="eyebrow">Refreshment</div>
+        <span className={`pill ${student.refreshment_claimed ? 'in' : 'pending'}`}>
+          {student.refreshment_claimed ? 'Claimed' : 'Not claimed yet'}
+        </span>
+      </div>
       {event && (
         <div className="panel" style={{ marginBottom: 20 }}>
           <div className="eyebrow">Event details</div>
@@ -114,11 +130,12 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      <div className="panel" style={{ textAlign: 'center' }}>
-        <div className="eyebrow">Profile photo</div>
+      <div className="panel" style={{ textAlign: 'center', border: !student.photo_url ? '1px solid var(--red)' : undefined }}>
+        <div className="eyebrow">Profile photo {!student.photo_url && <span style={{ color: 'var(--red)' }}>· Required</span>}</div>
         {student.photo_url && (
           <img src={student.photo_url} alt="Your profile" style={{ width: 100, height: 100, borderRadius: '50%', objectFit: 'cover', margin: '8px 0 12px' }} />
         )}
+        <p className="subtitle" style={{ fontSize: 12, marginBottom: 8 }}>Max size: 200KB (most passport-style phone photos qualify — screenshot or use a basic camera app photo, not full resolution)</p>
         <input type="file" accept="image/*" onChange={handlePhotoUpload} disabled={uploading} />
         {uploading && <p className="subtitle" style={{ marginTop: 8 }}>Uploading…</p>}
       </div>

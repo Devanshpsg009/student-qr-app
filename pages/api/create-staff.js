@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   if (!email || !password || !name || !role || !accessToken) {
     return res.status(400).json({ error: 'Missing fields' });
   }
-  if (!['admin', 'guard'].includes(role)) {
+  if (!['admin', 'guard', 'refreshment'].includes(role)) {
     return res.status(400).json({ error: 'Invalid role' });
   }
 
