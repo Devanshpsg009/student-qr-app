@@ -52,7 +52,7 @@ export default function StudentDetail() {
           </div>
         )}
         <h1 style={{ margin: 0 }}>{student.name}</h1>
-        <p className="subtitle" style={{ marginBottom: 16 }}>Class {student.class} · Roll {student.roll_no}</p>
+        <p className="subtitle" style={{ marginBottom: 16 }}>Course {student.course || student.class} · Roll {student.roll_no}</p>
         <span className={`pill ${student.checked_in ? 'in' : 'pending'}`}>{student.checked_in ? 'Checked in' : 'Not checked in'}</span>
       </div>
 

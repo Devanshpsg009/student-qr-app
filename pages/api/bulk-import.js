@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   const results = [];
 
   for (const row of rows) {
-    const { name, class: className, roll_no, email } = row;
+    const { name, course, roll_no, email } = row;
     if (!name || !email) {
       results.push({ email, status: 'skipped', reason: 'missing name or email' });
       continue;
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
 
     const { error: insertError } = await supabaseAdmin.from('students').insert([{
       name,
-      class: className,
+      course,
       roll_no,
       email,
       user_id: newUser.user.id,

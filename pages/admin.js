@@ -36,7 +36,7 @@ export default function Admin() {
 
   const filtered = students.filter((s) => {
     const q = search.toLowerCase();
-    return s.name?.toLowerCase().includes(q) || String(s.roll_no).includes(q) || s.class?.toLowerCase?.().includes(q) || s.email?.toLowerCase().includes(q);
+    return s.name?.toLowerCase().includes(q) || String(s.roll_no).includes(q) || (s.course || s.class)?.toLowerCase?.().includes(q) || s.email?.toLowerCase().includes(q);
   });
 
   return (
@@ -61,7 +61,7 @@ export default function Admin() {
 
       <div style={{ width: '100%', maxWidth: 1000, display: 'flex', gap: 12, marginBottom: 16 }}>
         <input
-          placeholder="Search by name, roll no, class, email…"
+          placeholder="Search by name, roll no, course, email…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ flex: 1, background: 'var(--panel)', border: '1px solid var(--panel-border)', borderRadius: 6, padding: '11px 12px', color: 'var(--text)', fontSize: 14 }}
@@ -71,13 +71,13 @@ export default function Admin() {
 
       <table className="board">
         <thead>
-          <tr><th>Name</th><th>Class</th><th>Roll no</th><th>Status</th><th>Checked in at</th></tr>
+          <tr><th>Name</th><th>Course</th><th>Roll no</th><th>Status</th><th>Checked in at</th></tr>
         </thead>
         <tbody>
           {filtered.map((s) => (
             <tr key={s.id} onClick={() => router.push(`/admin/student/${s.id}`)} style={{ cursor: 'pointer' }}>
               <td>{s.name}</td>
-              <td>{s.class}</td>
+              <td>{s.course || s.class}</td>
               <td>{s.roll_no}</td>
               <td><span className={`pill ${s.checked_in ? 'in' : 'pending'}`}>{s.checked_in ? 'Checked in' : 'Pending'}</span></td>
               <td>{s.checked_in_at ? new Date(s.checked_in_at).toLocaleString() : '—'}</td>

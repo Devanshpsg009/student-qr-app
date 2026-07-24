@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 
 export default function Register() {
   const router = useRouter();
-  const [form, setForm] = useState({ name: '', class: '', roll_no: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', course: '', roll_no: '', email: '', password: '' });
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -40,7 +40,7 @@ export default function Register() {
 
     const { error: insertError } = await supabase.from('students').insert([{
       name: form.name,
-      class: form.class,
+      course: form.course,
       roll_no: form.roll_no,
       email: form.email,
       user_id: authData.user.id,
@@ -64,7 +64,7 @@ export default function Register() {
 
       <form className="panel" onSubmit={handleSubmit}>
         <div className="field"><label>Full name</label><input name="name" onChange={handleChange} required /></div>
-        <div className="field"><label>Class / grade</label><input name="class" onChange={handleChange} /></div>
+        <div className="field"><label>Course</label><input name="course" onChange={handleChange} /></div>
         <div className="field"><label>Roll number</label><input name="roll_no" onChange={handleChange} /></div>
         <div className="field"><label>Email</label><input name="email" type="email" onChange={handleChange} required /></div>
         <div className="field"><label>Password</label><input name="password" type="password" minLength={6} onChange={handleChange} required /></div>

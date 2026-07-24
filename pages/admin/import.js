@@ -25,13 +25,13 @@ export default function Import() {
       header: true,
       skipEmptyLines: true,
       complete: (parsed) => {
-        // Expects CSV columns named: name, class, roll_no, email (case-insensitive, trimmed)
+        // Expects CSV columns named: name, course, roll_no, email (case-insensitive, trimmed)
         const normalized = parsed.data.map((r) => {
           const lower = {};
           Object.keys(r).forEach((k) => { lower[k.trim().toLowerCase()] = r[k]?.trim(); });
           return {
             name: lower.name,
-            class: lower.class,
+            course: lower.course || lower.class,
             roll_no: lower.roll_no || lower['roll no'] || lower.roll,
             email: lower.email,
           };
@@ -86,7 +86,7 @@ export default function Import() {
           <input type="file" accept=".csv" onChange={handleFile} />
         </div>
         <p className="subtitle" style={{ marginBottom: 12, fontSize: 12 }}>
-          Expected columns: name, class, roll_no, email (column order doesn't matter)
+          Expected columns: name, course, roll_no, email (column order doesn't matter)
         </p>
         {rows.length > 0 && (
           <p style={{ fontFamily: 'var(--mono)', fontSize: 13, marginBottom: 12 }}>

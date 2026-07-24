@@ -96,7 +96,7 @@ export default function StudentDashboard() {
 
       <div className="eyebrow">Your dashboard</div>
       <h1>{student.name}</h1>
-      <p className="subtitle">Class {student.class} · Roll {student.roll_no}</p>
+      <p className="subtitle">Course {student.course || student.class} · Roll {student.roll_no}</p>
 
       <div className="panel" style={{ textAlign: 'center', marginBottom: 20 }}>
         <div className="eyebrow">Entry pass</div>

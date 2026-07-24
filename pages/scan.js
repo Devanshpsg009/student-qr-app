@@ -96,7 +96,7 @@ export default function Scan() {
             {result && (
               <div style={{ marginTop: 14, fontFamily: 'var(--mono)', fontSize: 14 }}>
                 <div>{result.name}</div>
-                <div style={{ color: 'var(--text-dim)' }}>Class {result.class} · Roll {result.roll_no}</div>
+                <div style={{ color: 'var(--text-dim)' }}>Course {result.course || result.class} · Roll {result.roll_no}</div>
               </div>
             )}
           </div>
