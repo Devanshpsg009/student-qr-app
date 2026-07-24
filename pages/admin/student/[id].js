@@ -27,7 +27,12 @@ export default function StudentDetail() {
 
   async function handleDelete() {
     if (!confirm(`Remove ${student.name} from the roster? This can't be undone.`)) return;
-    await supabase.from('students').delete().eq('id', id);
+    const { data: { session } } = await supabase.auth.getSession();
+    await fetch('/api/delete-student', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentId: id, accessToken: session.access_token }),
+    });
     router.push('/admin');
   }
 
