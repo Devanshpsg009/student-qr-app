@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '../../lib/supabaseAdmin';
-import { resend } from '../../lib/resendClient';
+import { transporter } from '../../lib/mailer';
 import { createClient } from '@supabase/supabase-js';
 
 function randomPassword() {
@@ -68,8 +68,8 @@ export default async function handler(req, res) {
     }
 
     try {
-      await resend.emails.send({
-        from: 'onboarding@resend.dev',
+      await transporter.sendMail({
+        from: `"Event Entry" <${process.env.GMAIL_USER}>`,
         to: email,
         subject: 'Your event entry login',
         html: `
