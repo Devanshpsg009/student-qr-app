@@ -46,23 +46,26 @@ export default function Import() {
     setSubmitting(true);
     setError('');
 
-    const { data: { session } } = await supabase.auth.getSession();
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
 
-    const res = await fetch('/api/bulk-import', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rows, accessToken: session.access_token, siteUrl: window.location.origin }),
-    });
+      const res = await fetch('/api/bulk-import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rows, accessToken: session.access_token, siteUrl: window.location.origin }),
+      });
 
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || 'Import failed');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Import failed');
+      } else {
+        setResults(data.results);
+      }
+    } catch (err) {
+      setError('Request failed: ' + err.message);
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    setResults(data.results);
-    setSubmitting(false);
   }
 
   async function handleSignOut() {
