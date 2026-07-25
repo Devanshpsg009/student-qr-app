@@ -5,7 +5,9 @@ import { createClient } from '@supabase/supabase-js';
 function randomPassword() {
   return Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit numeric
 }
-
+export const config = {
+  maxDuration: 60,
+};
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
