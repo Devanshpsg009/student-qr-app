@@ -11,6 +11,27 @@ export default function EventsAdmin() {
   const [form, setForm] = useState({ name: '', event_date: '', venue: '' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', event_date: '', venue: '' });
+
+  function startEdit(ev) {
+    setEditingId(ev.id);
+    setEditForm({
+      name: ev.name,
+      event_date: ev.event_date ? new Date(ev.event_date).toISOString().slice(0, 16) : '',
+      venue: ev.venue || '',
+    });
+  }
+
+  async function handleSaveEdit(id) {
+    await supabase.from('events').update({
+      name: editForm.name,
+      event_date: editForm.event_date || null,
+      venue: editForm.venue,
+    }).eq('id', id);
+    setEditingId(null);
+    fetchEvents();
+  }
 
   useEffect(() => { if (!loading) fetchEvents(); }, [loading]);
 
@@ -85,16 +106,31 @@ export default function EventsAdmin() {
         <tbody>
           {events.map((ev) => (
             <tr key={ev.id}>
-              <td>{ev.name}</td>
-              <td>{ev.event_date ? new Date(ev.event_date).toLocaleDateString() : '—'}</td>
-              <td>{ev.venue || '—'}</td>
-              <td><span className={`pill ${ev.is_active ? 'in' : 'pending'}`}>{ev.is_active ? 'Active' : 'Closed'}</span></td>
-              <td style={{ display: 'flex', gap: 8 }}>
-                {!ev.is_active && (
-                  <button onClick={() => handleSetActive(ev.id)} className="btn btn-secondary btn-sm">Set active</button>
-                )}
-                <button onClick={() => handleDelete(ev.id, ev.name)} className="btn btn-sm" style={{ background: 'var(--red)', width: 'auto' }}>Delete</button>
-              </td>
+              {editingId === ev.id ? (
+                <>
+                  <td><input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--panel-border)', borderRadius: 4, padding: 4, color: 'var(--text)' }} /></td>
+                  <td><input type="datetime-local" value={editForm.event_date} onChange={(e) => setEditForm({ ...editForm, event_date: e.target.value })} style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--panel-border)', borderRadius: 4, padding: 4, color: 'var(--text)' }} /></td>
+                  <td><input value={editForm.venue} onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })} style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--panel-border)', borderRadius: 4, padding: 4, color: 'var(--text)' }} /></td>
+                  <td colSpan={2} style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => handleSaveEdit(ev.id)} className="btn btn-sm" style={{ width: 'auto' }}>Save</button>
+                    <button onClick={() => setEditingId(null)} className="btn btn-secondary btn-sm">Cancel</button>
+                  </td>
+                </>
+              ) : (
+                <>
+                  <td>{ev.name}</td>
+                  <td>{ev.event_date ? new Date(ev.event_date).toLocaleString() : '—'}</td>
+                  <td>{ev.venue || '—'}</td>
+                  <td><span className={`pill ${ev.is_active ? 'in' : 'pending'}`}>{ev.is_active ? 'Active' : 'Closed'}</span></td>
+                  <td style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => startEdit(ev)} className="btn btn-secondary btn-sm">Edit</button>
+                    {!ev.is_active && (
+                      <button onClick={() => handleSetActive(ev.id)} className="btn btn-secondary btn-sm">Set active</button>
+                    )}
+                    <button onClick={() => handleDelete(ev.id, ev.name)} className="btn btn-sm" style={{ background: 'var(--red)', width: 'auto' }}>Delete</button>
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

@@ -94,9 +94,16 @@ export default function Scan() {
             <div className={`status-word ${status}`}>{status === 'ok' ? 'VERIFIED' : 'DENIED'}</div>
             <p style={{ margin: '8px 0 0 0', color: 'var(--text-dim)', fontSize: 13 }}>{message}</p>
             {result && (
-              <div style={{ marginTop: 14, fontFamily: 'var(--mono)', fontSize: 14 }}>
-                <div>{result.name}</div>
-                <div style={{ color: 'var(--text-dim)' }}>Course {result.course || result.class} · Roll {result.roll_no}</div>
+              <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left' }}>
+                {result.photo_url ? (
+                  <img src={result.photo_url} alt={result.name} style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                ) : (
+                  <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--bg)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, color: 'var(--text-dim)' }}>No photo</div>
+                )}
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 14 }}>
+                  <div>{result.name}</div>
+                  <div style={{ color: 'var(--text-dim)' }}>{result.course} · Roll {result.roll_no}</div>
+                </div>
               </div>
             )}
           </div>

@@ -71,15 +71,16 @@ export default function Admin() {
 
       <table className="board">
         <thead>
-          <tr><th>Name</th><th>Course</th><th>Roll no</th><th>Status</th><th>Checked in at</th></tr>
+          <tr><th>Name</th><th>Course</th><th>Roll no</th><th>Entry</th><th>Refreshment</th><th>Checked in at</th></tr>
         </thead>
         <tbody>
           {filtered.map((s) => (
             <tr key={s.id} onClick={() => router.push(`/admin/student/${s.id}`)} style={{ cursor: 'pointer' }}>
               <td>{s.name}</td>
-              <td>{s.course || s.class}</td>
+              <td>{s.course}</td>
               <td>{s.roll_no}</td>
               <td><span className={`pill ${s.checked_in ? 'in' : 'pending'}`}>{s.checked_in ? 'Checked in' : 'Pending'}</span></td>
+              <td><span className={`pill ${s.refreshment_claimed ? 'in' : 'pending'}`}>{s.refreshment_claimed ? 'Claimed' : 'Pending'}</span></td>
               <td>{s.checked_in_at ? new Date(s.checked_in_at).toLocaleString() : '—'}</td>
             </tr>
           ))}
