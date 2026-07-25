@@ -10,18 +10,30 @@ export default function Admin() {
   const router = useRouter();
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('registered_latest');
   const [fetching, setFetching] = useState(true);
 
   useEffect(() => { if (!loading) fetchStudents(); }, [loading]);
 
   async function fetchStudents() {
     setFetching(true);
-    const { data } = await supabase
-      .from('students')
-      .select('*')
-      .order('checked_in_at', { ascending: false, nullsFirst: false });
+    const { data } = await supabase.from('students').select('*');
     setStudents(data || []);
     setFetching(false);
+  }
+
+  function sortStudents(list) {
+    const copy = [...list];
+    if (sortBy === 'name') {
+      copy.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    } else if (sortBy === 'registered_latest') {
+      copy.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    } else if (sortBy === 'registered_oldest') {
+      copy.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    } else if (sortBy === 'checked_in_latest') {
+      copy.sort((a, b) => new Date(b.checked_in_at || 0) - new Date(a.checked_in_at || 0));
+    }
+    return copy;
   }
 
   async function handleSignOut() {
@@ -34,10 +46,12 @@ export default function Admin() {
   const total = students.length;
   const checkedIn = students.filter((s) => s.checked_in).length;
 
-  const filtered = students.filter((s) => {
-    const q = search.toLowerCase();
-    return s.name?.toLowerCase().includes(q) || String(s.roll_no).includes(q) || (s.course || s.class)?.toLowerCase?.().includes(q) || s.email?.toLowerCase().includes(q);
-  });
+  const filtered = sortStudents(
+    students.filter((s) => {
+      const q = search.toLowerCase();
+      return s.name?.toLowerCase().includes(q) || String(s.roll_no).includes(q) || s.course?.toLowerCase?.().includes(q) || s.email?.toLowerCase().includes(q);
+    })
+  );
 
   return (
     <div className="page">
@@ -66,12 +80,22 @@ export default function Admin() {
           onChange={(e) => setSearch(e.target.value)}
           style={{ flex: 1, background: 'var(--panel)', border: '1px solid var(--panel-border)', borderRadius: 6, padding: '11px 12px', color: 'var(--text)', fontSize: 14 }}
         />
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          style={{ background: 'var(--panel)', border: '1px solid var(--panel-border)', borderRadius: 6, padding: '11px 12px', color: 'var(--text)', fontSize: 14 }}
+        >
+          <option value="registered_latest">Latest registered first</option>
+          <option value="registered_oldest">Oldest registered first</option>
+          <option value="name">Name (A-Z)</option>
+          <option value="checked_in_latest">Latest checked-in first</option>
+        </select>
         <button onClick={fetchStudents} className="btn btn-secondary" style={{ width: 120 }}>{fetching ? 'Loading…' : 'Refresh'}</button>
       </div>
 
       <table className="board">
         <thead>
-          <tr><th>Name</th><th>Course</th><th>Roll no</th><th>Entry</th><th>Refreshment</th><th>Checked in at</th></tr>
+          <tr><th>Name</th><th>Course</th><th>Roll no</th><th>Entry</th><th>Refreshment</th><th>Registered at</th></tr>
         </thead>
         <tbody>
           {filtered.map((s) => (
@@ -81,7 +105,7 @@ export default function Admin() {
               <td>{s.roll_no}</td>
               <td><span className={`pill ${s.checked_in ? 'in' : 'pending'}`}>{s.checked_in ? 'Checked in' : 'Pending'}</span></td>
               <td><span className={`pill ${s.refreshment_claimed ? 'in' : 'pending'}`}>{s.refreshment_claimed ? 'Claimed' : 'Pending'}</span></td>
-              <td>{s.checked_in_at ? new Date(s.checked_in_at).toLocaleString() : '—'}</td>
+              <td>{s.created_at ? new Date(s.created_at).toLocaleString() : '—'}</td>
             </tr>
           ))}
           {filtered.length === 0 && (
